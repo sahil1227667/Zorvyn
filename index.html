@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard UI</title>
+    <meta
+      name="description"
+      content="Interactive finance dashboard assignment with summary, charts, transactions, role-based UI, and insights."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Assignment Submission</p>
+          <h1>Finance Dashboard</h1>
+        </div>
+        <div class="topbar-controls">
+          <button id="syncMockApiBtn" class="btn ghost" aria-label="Sync data from mock API">
+            Sync Mock API
+          </button>
+          <label class="control">
+            <span>Role</span>
+            <select id="roleSelect" aria-label="Select user role">
+              <option value="viewer">Viewer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <button id="themeToggle" class="btn ghost" aria-label="Toggle dark mode">
+            Toggle Theme
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel span-12">
+          <div class="panel-heading">
+            <h2>Overview</h2>
+            <p>Current financial snapshot</p>
+          </div>
+          <div class="cards" id="summaryCards"></div>
+        </section>
+
+        <section class="panel span-8">
+          <div class="panel-heading">
+            <h2>Balance Trend (Monthly)</h2>
+            <p>Income minus expenses over the last 6 months</p>
+          </div>
+          <div id="lineChart" class="chart-area" role="img" aria-label="Monthly balance trend chart"></div>
+          <div id="lineChartEmpty" class="empty hidden">No data available for trend chart.</div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-heading">
+            <h2>Spending Breakdown</h2>
+            <p>Expense categories</p>
+          </div>
+          <div id="donutChart" class="donut-wrap" role="img" aria-label="Spending breakdown chart"></div>
+          <ul id="categoryLegend" class="legend"></ul>
+          <div id="donutEmpty" class="empty hidden">No expense data available.</div>
+        </section>
+
+        <section class="panel span-8">
+          <div class="panel-heading">
+            <div>
+              <h2>Transactions</h2>
+              <p>Search, filter, and sort your financial activity</p>
+            </div>
+            <div class="panel-heading-actions">
+              <label class="control compact">
+                <span>Group by</span>
+                <select id="groupBy" aria-label="Group transactions by">
+                  <option value="none">No Grouping</option>
+                  <option value="category">Category</option>
+                  <option value="type">Type</option>
+                  <option value="month">Month</option>
+                </select>
+              </label>
+              <button id="exportCsvBtn" class="btn ghost">Export CSV</button>
+              <button id="exportJsonBtn" class="btn ghost">Export JSON</button>
+              <button id="addTransactionBtn" class="btn primary">Add Transaction</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input id="searchInput" type="search" placeholder="Search category or amount" />
+            <select id="typeFilter" aria-label="Filter by type">
+              <option value="all">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="sortBy" aria-label="Sort transactions">
+              <option value="date_desc">Newest First</option>
+              <option value="date_asc">Oldest First</option>
+              <option value="amount_desc">Amount: High to Low</option>
+              <option value="amount_asc">Amount: Low to High</option>
+            </select>
+            <input id="minAmountFilter" type="number" min="0" step="0.01" placeholder="Min Amount" aria-label="Minimum amount" />
+            <input id="maxAmountFilter" type="number" min="0" step="0.01" placeholder="Max Amount" aria-label="Maximum amount" />
+            <select id="monthFilter" aria-label="Filter by month">
+              <option value="all">All Months</option>
+            </select>
+            <button id="resetFilters" class="btn ghost">Reset</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th class="text-right">Amount</th>
+                  <th id="actionHeader">Action</th>
+                </tr>
+              </thead>
+              <tbody id="transactionBody"></tbody>
+            </table>
+            <div id="tableEmpty" class="empty hidden">No transactions match your current filters.</div>
+          </div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-heading">
+            <h2>Insights</h2>
+            <p>Quick observations from current data</p>
+          </div>
+          <ul id="insightsList" class="insights"></ul>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="transactionDialog">
+      <form id="transactionForm" method="dialog">
+        <h3 id="dialogTitle">Add Transaction</h3>
+        <input type="hidden" id="transactionId" />
+
+        <label>
+          Date
+          <input id="formDate" type="date" required />
+        </label>
+
+        <label>
+          Category
+          <input id="formCategory" type="text" placeholder="e.g. Groceries" required />
+        </label>
+
+        <label>
+          Type
+          <select id="formType" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </label>
+
+        <label>
+          Amount
+          <input id="formAmount" type="number" min="0.01" step="0.01" required />
+        </label>
+
+        <div class="dialog-actions">
+          <button type="button" id="cancelDialog" class="btn ghost">Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
